@@ -65,3 +65,20 @@ Actuator outputs and throttle are withheld from every real detector, because the
 by overwriting them in the autopilot.
 
 Constants above are fixed. Sensitivity to the smoothing constant is reported, not used to choose it.
+
+## Changes after the first commit
+
+Made before any detector was scored on a fault:
+
+- The grid for the attitude-loop delay was widened from 0.8 s to 1.6 s, because the pitch fit on no-fault
+  flight sat on its edge (it stayed at 0.8 s). The autoencoder trains for a fixed 3000 steps.
+- The expanded split cross-fits with five groups of recordings rather than one recording at a time.
+- The "control surface" group (all 13 faults that are not engine failures) was added to the code. It was
+  not in the text above, so treat it as secondary.
+
+Made after seeing the results:
+
+- `posthoc.py`, the one-residual-at-a-time table, and the count of alarms already on at onset.
+- Exact upper bounds in place of bootstrap intervals where nothing was observed.
+
+No detector, threshold rule or metric changed after the results were seen.

@@ -13,6 +13,7 @@ test: .venv/installed
 eval: .venv/installed
 	$(PY) -m residual_flight.audit > /dev/null
 	$(PY) -m residual_flight.evaluate
+	$(PY) -m residual_flight.posthoc
 	$(PY) -m residual_flight.report
 
 report: .venv/installed

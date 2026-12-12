@@ -1,0 +1,262 @@
+{
+ "single_residual": {
+  "roll": {
+   "delay": [
+    6.690995644916667,
+    5.6000137052109755,
+    7.5
+   ],
+   "by_fault": {
+    "elevator": {
+     "n": 2,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine": {
+     "n": 23,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "one aileron": {
+     "n": 6,
+     "detected": 0.3333333333333333,
+     "delay": 6.660980288
+    },
+    "rudder hardover": {
+     "n": 3,
+     "detected": 1.0,
+     "delay": 1.0199461119999995
+    },
+    "two surfaces": {
+     "n": 2,
+     "detected": 0.5,
+     "delay": 5.175061576499999
+    },
+    "engine, replanned": {
+     "n": 16,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine, not replanned": {
+     "n": 7,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "control surface": {
+     "n": 13,
+     "detected": 0.46153846153846156,
+     "delay": 5.259680247461538
+    }
+   }
+  },
+  "pitch": {
+   "delay": [
+    6.803585694027778,
+    4.736798323685602,
+    7.299632538830725
+   ],
+   "by_fault": {
+    "elevator": {
+     "n": 2,
+     "detected": 0.5,
+     "delay": 4.5034454079999975
+    },
+    "engine": {
+     "n": 23,
+     "detected": 0.08695652173913043,
+     "delay": 7.091802536043479
+    },
+    "one aileron": {
+     "n": 6,
+     "detected": 0.16666666666666666,
+     "delay": 6.638854272000003
+    },
+    "rudder hardover": {
+     "n": 3,
+     "detected": 0.3333333333333333,
+     "delay": 5.992536736000001
+    },
+    "two surfaces": {
+     "n": 2,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine, replanned": {
+     "n": 16,
+     "detected": 0.125,
+     "delay": 6.9132161455625
+    },
+    "engine, not replanned": {
+     "n": 7,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "control surface": {
+     "n": 13,
+     "detected": 0.23076923076923078,
+     "delay": 6.293663588923078
+    }
+   }
+  },
+  "turn": {
+   "delay": [
+    6.53553797563889,
+    5.426863677364994,
+    7.428238979313369
+   ],
+   "by_fault": {
+    "elevator": {
+     "n": 2,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine": {
+     "n": 23,
+     "detected": 0.13043478260869565,
+     "delay": 6.935327338565218
+    },
+    "one aileron": {
+     "n": 6,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "rudder hardover": {
+     "n": 3,
+     "detected": 1.0,
+     "delay": 0.25561277866666643
+    },
+    "two surfaces": {
+     "n": 2,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine, replanned": {
+     "n": 16,
+     "detected": 0.1875,
+     "delay": 6.688283049187501
+    },
+    "engine, not replanned": {
+     "n": 7,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "control surface": {
+     "n": 13,
+     "detected": 0.23076923076923078,
+     "delay": 5.828218333538462
+    }
+   }
+  },
+  "energy deficit": {
+   "delay": [
+    7.19572912425,
+    6.729521631860319,
+    7.436535841113638
+   ],
+   "by_fault": {
+    "elevator": {
+     "n": 2,
+     "detected": 0.5,
+     "delay": 6.8259454079999955
+    },
+    "engine": {
+     "n": 23,
+     "detected": 0.17391304347826086,
+     "delay": 7.082363376391305
+    },
+    "one aileron": {
+     "n": 6,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "rudder hardover": {
+     "n": 3,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "two surfaces": {
+     "n": 2,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "engine, replanned": {
+     "n": 16,
+     "detected": 0.25,
+     "delay": 6.8996473535625
+    },
+    "engine, not replanned": {
+     "n": 7,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "control surface": {
+     "n": 13,
+     "detected": 0.07692307692307693,
+     "delay": 7.396299293538461
+    }
+   }
+  },
+  "physics": {
+   "delay": [
+    6.374959449166667,
+    5.2009560714818175,
+    7.17890067196182
+   ],
+   "by_fault": {
+    "elevator": {
+     "n": 2,
+     "detected": 1.0,
+     "delay": 3.0691129279999956
+    },
+    "engine": {
+     "n": 23,
+     "detected": 0.13043478260869565,
+     "delay": 7.2357560052608685
+    },
+    "one aileron": {
+     "n": 6,
+     "detected": 0.16666666666666666,
+     "delay": 7.178327450666667
+    },
+    "rudder hardover": {
+     "n": 3,
+     "detected": 1.0,
+     "delay": 0.683612778666666
+    },
+    "two surfaces": {
+     "n": 2,
+     "detected": 0.5,
+     "delay": 5.908561576499999
+    },
+    "engine, replanned": {
+     "n": 16,
+     "detected": 0.1875,
+     "delay": 7.1201492575625
+    },
+    "engine, not replanned": {
+     "n": 7,
+     "detected": 0.0,
+     "delay": 7.5
+    },
+    "control surface": {
+     "n": 13,
+     "detected": 0.5384615384615384,
+     "delay": 4.852011696076922
+    }
+   }
+  }
+ },
+ "already_on_at_onset": {
+  "physics": 0,
+  "pca": 0,
+  "autoencoder": 0,
+  "kmeans": 0,
+  "arima": 0,
+  "raw": 0,
+  "tracking": 0,
+  "commands": 0,
+  "actuators": 0,
+  "clock": 7,
+  "altitude": 0
+ }
+}

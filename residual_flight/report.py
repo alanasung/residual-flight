@@ -1,5 +1,6 @@
 """Draw the figures and rewrite the generated part of README.md from results/*.json."""
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -27,7 +28,10 @@ def table(header, rows):
     return "\n".join("| " + " | ".join(str(c) for c in row) + " |" for row in lines)
 
 
-def ci(v, digits=1, scale=1):
+def ci(v, digits=1, scale=1, zero_upper=None):
+    """Point and bootstrap interval. Resampling zeros only gives zeros, so a zero gets an exact upper bound."""
+    if v[0] == 0 and zero_upper is not None:
+        return f"0 (0 to {zero_upper * scale:.{digits}f})"
     return f"{v[0] * scale:.{digits}f} ({v[1] * scale:.{digits}f} to {v[2] * scale:.{digits}f})"
 
 
@@ -91,14 +95,16 @@ def example(path):
     plt.close(fig)
 
 
-def tables(results, audit):
+def tables(results, audit, posthoc):
     strict = results["splits"]["strict"]
+    none_detected = 1 - 0.05 ** (1 / results["counts"]["fault_recordings"])
+    none_false = -math.log(0.05) / results["counts"]["prefault_hours"]
     part = [f"### At a matched {PRIMARY} false alarms per flight hour (primary comparison)\n"]
     rows = []
     for name in DETECTORS:
         s, e = (results["splits"][k][name]["matched"][str(PRIMARY)] for k in ("strict", "expanded"))
-        rows.append([LABEL[name], group(name), ci(s["delay"], 2), ci(s["detected"], 0, 100), f"{100 * s['chance']:.0f}",
-                     ci(e["delay"], 2), ci(e["detected"], 0, 100)])
+        rows.append([LABEL[name], group(name), ci(s["delay"], 2), ci(s["detected"], 0, 100, none_detected),
+                     f"{100 * s['chance']:.0f}", ci(e["delay"], 2), ci(e["detected"], 0, 100, none_detected)])
     part.append(table(["Detector", "Kind", "Strict: mean delay (s)", "Strict: detected (%)", "By chance (%)",
                        "Expanded: mean delay (s)", "Expanded: detected (%)"], rows))
     part.append("\n### Physics residual minus each detector, same false-alarm rate\n\nDifference in mean delay (s); "
@@ -118,12 +124,13 @@ def tables(results, audit):
         rows.append([k.capitalize(), n, *(f"{c['detected'][0] * n:.0f}, {c['delay'][0]:.1f}" for c in cells)])
     part.append(table(["Fault", "n", *(LABEL[d] for d in ("physics", *GENERIC, "tracking", *PROBES))], rows))
     part.append("\n### With each detector's own threshold\n\nThe threshold each detector would have shipped with, set on "
-                "fault-free flight alone.\n")
+                "fault-free flight alone. Where nothing was observed, the upper limit is the one-sided 95 % bound for "
+                "zero events (Poisson in flight hours, binomial in recordings).\n")
     rows = []
     for name in DETECTORS:
         s, e = (results["splits"][k][name]["calibrated"] for k in ("strict", "expanded"))
-        rows.append([LABEL[name], ci(s["false_per_hour"]), ci(s["detected"], 0, 100), ci(s["delay"], 2),
-                     ci(e["false_per_hour"]), ci(e["detected"], 0, 100), ci(e["delay"], 2)])
+        rows.append([LABEL[name], *(cell for v in (s, e) for cell in (
+            ci(v["false_per_hour"], 1, 1, none_false), ci(v["detected"], 0, 100, none_detected), ci(v["delay"], 2)))])
     part.append(table(["Detector", "Strict: false alarms per hour", "detected (%)", "mean delay (s)",
                        "Expanded: false alarms per hour", "detected (%)", "mean delay (s)"], rows))
     part.append("\n### Other false-alarm rates and smoothing constants\n\nStrict split, mean delay (s).\n")
@@ -137,6 +144,17 @@ def tables(results, audit):
     rows = [[f.capitalize(), *(f"{v['before'][r]:.1f} / {v['after'][r]:.1f}" for r in v["after"])]
             for f, v in results["residual_shift"].items()]
     part.append(table(["Fault", "Roll", "Pitch", "Turn", "Energy"], rows))
+    part.append("\n### Post hoc: one residual at a time\n\nRun after seeing the results above, to find out why the combined "
+                f"distance misses engine failures. Strict split, {PRIMARY} false alarms per hour: detected / sequences.\n")
+    kinds = ["engine", "one aileron", "two surfaces", "rudder hardover", "elevator"]
+    single = posthoc["single_residual"]
+    sizes = {k: single["roll"]["by_fault"][k]["n"] for k in kinds}
+    part.append(table(["Residual", *(f"{k.capitalize()} ({n})" for k, n in sizes.items()), "Mean delay (s)"],
+                      [["All four (main result)" if n == "physics" else n.capitalize(),
+                        *(f"{v['by_fault'][k]['detected'] * v['by_fault'][k]['n']:.0f}" for k in kinds), ci(v["delay"], 2)]
+                       for n, v in single.items()]))
+    part.append("\nFault sequences in which the alarm was already on at onset, so that no detection could count: "
+                + ", ".join(f"{LABEL[n]} {k}" for n, k in posthoc["already_on_at_onset"].items()) + ".")
     m, c = results["model"], results["counts"]
     part.append(f"\nIdentified model (all no-fault sequences): roll loop {m['roll']['natural_frequency_rad_s']:.2f} rad/s, "
                 f"damping {m['roll']['damping']:.2f}, gain {m['roll']['gain']:.2f}, R2 {m['roll']['r2']:.2f}; pitch loop "
@@ -169,9 +187,10 @@ def tables(results, audit):
 def main(readme=README):
     results = json.loads((RESULTS / "results.json").read_text())
     audit = json.loads((RESULTS / "audit.json").read_text())
+    posthoc = json.loads((RESULTS / "posthoc.json").read_text())
     text = Path(readme).read_text()
     before, rest = text.split(BEGIN)
-    new = f"{before}{BEGIN}\n{tables(results, audit)}\n{END}{rest.split(END)[1]}"
+    new = f"{before}{BEGIN}\n{tables(results, audit, posthoc)}\n{END}{rest.split(END)[1]}"
     if "--check" in sys.argv:
         if new != text:
             raise SystemExit("README tables do not match results/*.json; run `make report`")
