@@ -1,0 +1,237 @@
+{
+ "2018-07-18-12-10-11_no_ground_truth": {
+  "logged_hz": 19.270487577708497,
+  "measured_changes_hz": 2.5573827043217796,
+  "commanded_changes_hz": 12.29005059619781
+ },
+ "2018-07-18-15-53-31_1_engine_failure": {
+  "logged_hz": 19.130226403549063,
+  "measured_changes_hz": 2.4715859478311115,
+  "commanded_changes_hz": 11.261966551279377
+ },
+ "2018-07-18-15-53-31_2_engine_failure": {
+  "logged_hz": 19.13618007573128,
+  "measured_changes_hz": 2.5469827427062834,
+  "commanded_changes_hz": 10.661264046903293
+ },
+ "2018-07-18-16-22-01_engine_failure_with_emr_traj": {
+  "logged_hz": 19.124963827285406,
+  "measured_changes_hz": 2.470906033789936,
+  "commanded_changes_hz": 12.06739124147562
+ },
+ "2018-07-18-16-37-39_1_no_failure": {
+  "logged_hz": 19.470151012243566,
+  "measured_changes_hz": 2.5080194524245947,
+  "commanded_changes_hz": 13.068101357370256
+ },
+ "2018-07-18-16-37-39_2_engine_failure_with_emr_traj": {
+  "logged_hz": 19.219293035731532,
+  "measured_changes_hz": 2.4407888120457777,
+  "commanded_changes_hz": 11.804821361403793
+ },
+ "2018-07-30-16-29-45_engine_failure_with_emr_traj": {
+  "logged_hz": 18.788105089704068,
+  "measured_changes_hz": 2.528084605398711,
+  "commanded_changes_hz": 10.929212555929803
+ },
+ "2018-07-30-16-39-00_1_engine_failure": {
+  "logged_hz": 19.24811037244079,
+  "measured_changes_hz": 2.523843856102031,
+  "commanded_changes_hz": 11.387705109761573
+ },
+ "2018-07-30-16-39-00_2_engine_failure": {
+  "logged_hz": 19.19769694352212,
+  "measured_changes_hz": 2.556548339899015,
+  "commanded_changes_hz": 11.773329624331994
+ },
+ "2018-07-30-16-39-00_3_no_failure": {
+  "logged_hz": 19.088339109473527,
+  "measured_changes_hz": 2.531609961468637,
+  "commanded_changes_hz": 11.79730242044385
+ },
+ "2018-07-30-17-10-45_engine_failure_with_emr_traj": {
+  "logged_hz": 19.14255104643303,
+  "measured_changes_hz": 2.5593658497000513,
+  "commanded_changes_hz": 11.321430111614346
+ },
+ "2018-07-30-17-20-01_engine_failure_with_emr_traj": {
+  "logged_hz": 19.06878354531608,
+  "measured_changes_hz": 2.4704877204030193,
+  "commanded_changes_hz": 11.413089658896078
+ },
+ "2018-07-30-17-36-35_engine_failure_with_emr_traj": {
+  "logged_hz": 19.0233873679489,
+  "measured_changes_hz": 2.4641031959826427,
+  "commanded_changes_hz": 11.5863919707474
+ },
+ "2018-07-30-17-46-31_engine_failure_with_emr_traj": {
+  "logged_hz": 19.088563043961628,
+  "measured_changes_hz": 2.4840061050677678,
+  "commanded_changes_hz": 11.832416177903452
+ },
+ "2018-09-11-11-56-30_engine_failure": {
+  "logged_hz": 19.262402082531082,
+  "measured_changes_hz": 2.548489757997643,
+  "commanded_changes_hz": 11.383790212380639
+ },
+ "2018-09-11-14-16-55_no_failure": {
+  "logged_hz": 19.75599861797479,
+  "measured_changes_hz": 2.6261750428727817,
+  "commanded_changes_hz": 13.66804738222425
+ },
+ "2018-09-11-14-22-07_1_engine_failure": {
+  "logged_hz": 18.886184874964272,
+  "measured_changes_hz": 2.4451255592181123,
+  "commanded_changes_hz": 11.787433251427817
+ },
+ "2018-09-11-14-22-07_2_engine_failure": {
+  "logged_hz": 18.864815416482724,
+  "measured_changes_hz": 2.5046052808266426,
+  "commanded_changes_hz": 12.217978325058173
+ },
+ "2018-09-11-14-41-38_no_failure": {
+  "logged_hz": 19.638111781057102,
+  "measured_changes_hz": 2.593712876743391,
+  "commanded_changes_hz": 8.707464657638527
+ },
+ "2018-09-11-14-41-51_elevator_failure": {
+  "logged_hz": 19.52419139321956,
+  "measured_changes_hz": 2.5476498745342364,
+  "commanded_changes_hz": 11.05539807940086
+ },
+ "2018-09-11-14-52-54_left_aileron__right_aileron__failure": {
+  "logged_hz": 19.02863171579358,
+  "measured_changes_hz": 2.4594538628384406,
+  "commanded_changes_hz": 10.604787997430558
+ },
+ "2018-09-11-15-05-11_1_elevator_failure": {
+  "logged_hz": 19.358960145407845,
+  "measured_changes_hz": 2.5908390955471097,
+  "commanded_changes_hz": 11.678503131197123
+ },
+ "2018-09-11-15-05-11_2_no_failure": {
+  "logged_hz": 19.59590557704774,
+  "measured_changes_hz": 2.5830966442472025,
+  "commanded_changes_hz": 11.089501110647472
+ },
+ "2018-09-11-15-06-34_1_rudder_right_failure": {
+  "logged_hz": 19.486179523392284,
+  "measured_changes_hz": 2.523082498639674,
+  "commanded_changes_hz": 11.703111476741086
+ },
+ "2018-09-11-15-06-34_2_rudder_right_failure": {
+  "logged_hz": 19.240125491252886,
+  "measured_changes_hz": 2.5605279789110984,
+  "commanded_changes_hz": 12.151658205001823
+ },
+ "2018-09-11-15-06-34_3_rudder_left_failure": {
+  "logged_hz": 19.748127453373293,
+  "measured_changes_hz": 2.5858923293005263,
+  "commanded_changes_hz": 9.76571628272154
+ },
+ "2018-09-11-17-27-13_1_rudder_zero__left_aileron_failure": {
+  "logged_hz": 19.66434284669001,
+  "measured_changes_hz": 2.5931001556074738,
+  "commanded_changes_hz": 11.187972445564503
+ },
+ "2018-09-11-17-27-13_2_both_ailerons_failure": {
+  "logged_hz": 19.722528126372772,
+  "measured_changes_hz": 2.5883357770638917,
+  "commanded_changes_hz": 10.865105315127515
+ },
+ "2018-09-11-17-55-30_1_right_aileron_failure": {
+  "logged_hz": 19.81559561958427,
+  "measured_changes_hz": 2.5709156683982624,
+  "commanded_changes_hz": 11.524016724136072
+ },
+ "2018-09-11-17-55-30_2_left_aileron_failure": {
+  "logged_hz": 19.696544057646246,
+  "measured_changes_hz": 2.5434713786230647,
+  "commanded_changes_hz": 11.734372785434912
+ },
+ "2018-10-05-14-34-20_1_no_failure": {
+  "logged_hz": 19.446629575747114,
+  "measured_changes_hz": 2.62184913386421,
+  "commanded_changes_hz": 11.56610017910383
+ },
+ "2018-10-05-14-34-20_2_right_aileron_failure_with_emr_traj": {
+  "logged_hz": 19.293700845718384,
+  "measured_changes_hz": 2.5289058013889187,
+  "commanded_changes_hz": 11.577454120017075
+ },
+ "2018-10-05-14-37-22_1_no_failure": {
+  "logged_hz": 19.70451873151015,
+  "measured_changes_hz": 2.6043035246541386,
+  "commanded_changes_hz": 11.188859587402966
+ },
+ "2018-10-05-14-37-22_2_right_aileron_failure": {
+  "logged_hz": 19.608848265317086,
+  "measured_changes_hz": 2.5873744192448656,
+  "commanded_changes_hz": 11.198156486491778
+ },
+ "2018-10-05-14-37-22_3_left_aileron_failure": {
+  "logged_hz": 19.375626701119035,
+  "measured_changes_hz": 2.603470183073275,
+  "commanded_changes_hz": 11.098458549356193
+ },
+ "2018-10-05-15-52-12_1_no_failure": {
+  "logged_hz": 19.243182868088574,
+  "measured_changes_hz": 2.535230708680271,
+  "commanded_changes_hz": 9.794701900936552
+ },
+ "2018-10-05-15-52-12_2_no_failure": {
+  "logged_hz": 19.068459067184154,
+  "measured_changes_hz": 2.523158358130658,
+  "commanded_changes_hz": 10.175359936067899
+ },
+ "2018-10-05-15-52-12_3_engine_failure_with_emr_traj": {
+  "logged_hz": 19.228852567155677,
+  "measured_changes_hz": 2.6139221458477246,
+  "commanded_changes_hz": 11.161748013591147
+ },
+ "2018-10-05-15-55-10_engine_failure_with_emr_traj": {
+  "logged_hz": 19.562524380337937,
+  "measured_changes_hz": 2.5747148777378293,
+  "commanded_changes_hz": 10.988989271994445
+ },
+ "2018-10-05-16-04-46_engine_failure_with_emr_traj": {
+  "logged_hz": 19.092904810462084,
+  "measured_changes_hz": 2.5305158252773983,
+  "commanded_changes_hz": 10.502183704048257
+ },
+ "2018-10-18-11-03-57_engine_failure_with_emr_traj": {
+  "logged_hz": 19.38639321322026,
+  "measured_changes_hz": 2.5768356065423474,
+  "commanded_changes_hz": 11.063214204088478
+ },
+ "2018-10-18-11-04-00_engine_failure_with_emr_traj": {
+  "logged_hz": 19.54780574216776,
+  "measured_changes_hz": 2.5557490381363865,
+  "commanded_changes_hz": 11.545779999759906
+ },
+ "2018-10-18-11-04-08_1_engine_failure_with_emr_traj": {
+  "logged_hz": 19.434999115938105,
+  "measured_changes_hz": 2.539553095077678,
+  "commanded_changes_hz": 12.889759180170895
+ },
+ "2018-10-18-11-04-08_2_engine_failure_with_emr_traj": {
+  "logged_hz": 19.645299949431607,
+  "measured_changes_hz": 2.529947875942359,
+  "commanded_changes_hz": 11.61398890701056
+ },
+ "2018-10-18-11-04-35_engine_failure_with_emr_traj": {
+  "logged_hz": 19.525066587393678,
+  "measured_changes_hz": 2.535604052840154,
+  "commanded_changes_hz": 11.73517832397501
+ },
+ "2018-10-18-11-06-06_engine_failure_with_emr_traj": {
+  "logged_hz": 20.02784865745685,
+  "measured_changes_hz": 2.609715384426439,
+  "commanded_changes_hz": 12.02701070257053
+ },
+ "2018-10-18-11-08-24_no_failure": {
+  "logged_hz": 19.309799205002108,
+  "measured_changes_hz": 2.541761388477684,
+  "commanded_changes_hz": 11.570704828144681
+ }
+}

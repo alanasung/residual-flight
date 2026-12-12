@@ -5,18 +5,19 @@ Detectors tick when an IMU attitude message arrives. The "measured" attitude top
 hold repeated values. At a tick every other signal takes its latest message by *recorder arrival time*
 (the `%time` column), never by sensor timestamp and never by interpolation.
 """
-import csv
-import io
+import json
 import re
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from .fetch import SUBSET, TOPICS
 
 DERIVED = Path(__file__).resolve().parent.parent / "data" / "derived" / "sequences.npz"
+LOGGING = DERIVED.with_name("logging.json")
 
 SIGNALS = ("roll_cmd", "roll", "pitch_cmd", "pitch", "yaw_err", "p", "q", "r", "airspeed_est", "climb")
 EXTRA = ("altitude", "pitot", "groundspeed", "throttle", "pwm_aileron_a", "pwm_elevator", "pwm_throttle",
@@ -116,27 +117,32 @@ def build(name, topics):
                     cmd_t[known], cmd[known], extra[ok], float(onset), float(period), float(t[-1]))
 
 
-def read_csv(text):
+def read_csv(file):
     """Numeric columns of one topic. Arrival times stay integer nanoseconds until t0 is subtracted."""
-    header, *rows = csv.reader(io.StringIO(text))
-    table = {}
-    for j, column in enumerate(header):
-        try:
-            table[column] = np.array([int(row[j]) if j == 0 else float(row[j]) for row in rows])
-        except ValueError:
-            pass  # frame names and flight modes
-    return table
+    table = pd.read_csv(file, dtype={"%time": np.int64}).select_dtypes("number")
+    return {name: column.to_numpy() for name, column in table.items()}
+
+
+def logging_facts(topics):
+    """How often the advertised 20 Hz attitude topic is written, and how often its value changes."""
+    table = topics["mavros-nav_info-roll"]
+    span = (table["%time"][-1] - table["%time"][0]) / 1e9
+    changes = {k: int(np.count_nonzero(np.diff(table[f"field.{k}"]))) / span for k in ("measured", "commanded")}
+    return {"logged_hz": len(table["%time"]) / span, "measured_changes_hz": changes["measured"],
+            "commanded_changes_hz": changes["commanded"]}
 
 
 def read_raw(archive=SUBSET):
+    """Sequences, and logging facts by sequence name."""
     wanted = {}
     with zipfile.ZipFile(archive) as z:
         for path in z.namelist():
             name, file = path.split("/")[1:]
             topic = file.removeprefix(name + "-").removesuffix(".csv")
             if topic in TOPICS:
-                wanted.setdefault(name, {})[topic] = read_csv(z.read(path).decode())
-    return [build(name, wanted[name]) for name in sorted(wanted)]
+                wanted.setdefault(name, {})[topic] = read_csv(z.open(path))
+    facts = {name.removeprefix("carbonZ_"): logging_facts(wanted[name]) for name in sorted(wanted)}
+    return [build(name, wanted[name]) for name in sorted(wanted)], facts
 
 
 ARRAYS = ("t", "x", "cmd_t", "cmd", "extra")
@@ -166,7 +172,8 @@ def load(path=DERIVED):
 
 
 if __name__ == "__main__":
-    sequences = read_raw()
+    sequences, facts = read_raw()
     save(sequences)
+    LOGGING.write_text(json.dumps(facts, indent=1) + "\n")
     print(f"{len(sequences)} sequences, {sum(len(s.t) for s in sequences)} ticks, "
           f"{DERIVED.stat().st_size / 1e6:.2f} MB")

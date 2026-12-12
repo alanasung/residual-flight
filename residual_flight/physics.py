@@ -11,6 +11,8 @@ G(s) = w^2 e^(-s tau) / (s^2 + 2 z w s + w^2) describes the *closed* attitude lo
 the command, never corrected by the measurement, so a degraded response shows up in full instead of
 being absorbed into the prediction.
 """
+from functools import lru_cache
+
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.signal import cont2discrete, lfilter, lfilter_zi
@@ -26,11 +28,16 @@ COL = {name: i for i, name in enumerate(SIGNALS)}
 RESIDUALS = ("roll", "pitch", "turn", "energy")
 
 
+@lru_cache(maxsize=64)
+def coefficients(w, z):
+    b, a, _ = cont2discrete(([w * w], [1, 2 * z * w, w * w]), STEP, "zoh")
+    return np.ravel(b), a, lfilter_zi(np.ravel(b), a)
+
+
 def second_order(u, w, z):
     """Unit-gain second-order response to u, held between STEPs, starting in steady state."""
-    b, a, _ = cont2discrete(([w * w], [1, 2 * z * w, w * w]), STEP, "zoh")
-    b = np.ravel(b)
-    return lfilter(b, a, u, zi=lfilter_zi(b, a) * u[0])[0]
+    b, a, zi = coefficients(w, z)
+    return lfilter(b, a, u, zi=zi * u[0])[0]
 
 
 def lowpass(t, v, tau=SMOOTH):
@@ -43,54 +50,56 @@ def lowpass(t, v, tau=SMOOTH):
     return out
 
 
-def respond(seq, u_t, u, w, z, tau):
-    """Delayed second-order response to the message stream (u_t, u), read at the ticks."""
+def held_inputs(seq, axis, tau):
+    """Model inputs on the integration grid: the delayed command and, for pitch, the load factor.
+
+    The load-factor term uses measured roll, so it is not delayed as a command is.
+    """
     grid = np.arange(0, seq.t[-1] + STEP, STEP)
-    held = latest(u_t, u, grid - tau)
-    held[np.isnan(held)] = u[0]
-    y = second_order(held, w, z)
-    return y[np.floor(seq.t / STEP + 1e-9).astype(int)]
-
-
-def inputs(seq, axis):
-    """Message streams whose filtered, weighted sum predicts the attitude, constant term excluded."""
-    if axis == "roll":
-        return [(seq.cmd_t, seq.cmd[:, 0])]
-    roll = np.radians(np.clip(seq.x[:, COL["roll"]], -70, 70))
-    return [(seq.cmd_t, seq.cmd[:, 1]), (seq.t, np.degrees(1 / np.cos(roll) - 1))]
+    streams = [(seq.cmd_t, seq.cmd[:, 0 if axis == "roll" else 1], tau)]
+    if axis == "pitch":
+        roll = np.radians(np.clip(seq.x[:, COL["roll"]], -70, 70))
+        streams.append((seq.t, np.degrees(1 / np.cos(roll) - 1), 0.0))
+    out = []
+    for t, u, delay in streams:
+        held = latest(t, u, grid - delay)
+        held[np.isnan(held)] = u[0]
+        out.append(held)
+    return out
 
 
 class AttitudeLoop:
     def __init__(self, axis):
         self.axis = axis
 
-    def design(self, seq, w, z, tau):
-        # The load-factor term uses measured roll, so it is not delayed as a command would be.
-        columns = [respond(seq, t, u, w, z, tau if j == 0 else 0.0) for j, (t, u) in enumerate(inputs(seq, self.axis))]
-        return np.column_stack([*columns, np.ones(len(seq.t))])
+    @staticmethod
+    def design(seq, held, w, z):
+        at_tick = np.floor(seq.t / STEP + 1e-9).astype(int)
+        return np.column_stack([*(second_order(u, w, z)[at_tick] for u in held), np.ones(len(seq.t))])
 
     def fit(self, seqs, warm):
         use = [s.t > s.t[0] + warm for s in seqs]
         y = np.concatenate([s.x[m, COL[self.axis]] for s, m in zip(seqs, use, strict=True)])
 
-        def solve(wz, tau):
-            a = np.concatenate([self.design(s, *wz, tau)[m] for s, m in zip(seqs, use, strict=True)])
+        def solve(wz, held):
+            a = np.concatenate([self.design(s, h, *wz)[m] for s, h, m in zip(seqs, held, use, strict=True)])
             coef = np.linalg.lstsq(a, y, rcond=None)[0]
             return coef, y - a @ coef
 
         best = None
         for tau in DELAYS:
-            fit = least_squares(lambda wz, tau=tau: solve(wz, tau)[1], (2.0, 0.8), bounds=((0.3, 0.2), (8.0, 3.0)),
+            held = [held_inputs(s, self.axis, tau) for s in seqs]
+            fit = least_squares(lambda wz, held=held: solve(wz, held)[1], (2.0, 0.8), bounds=((0.3, 0.2), (8.0, 3.0)),
                                 diff_step=1e-3, max_nfev=25)
             if best is None or fit.cost < best[0]:
-                best = (fit.cost, fit.x, tau)
+                best = (fit.cost, fit.x, tau, held)
         self.wz, self.tau = tuple(best[1]), best[2]
-        self.coef, error = solve(self.wz, self.tau)
+        self.coef, error = solve(self.wz, best[3])
         self.r2 = 1 - error.var() / y.var()
         return self
 
     def residual(self, seq):
-        return seq.x[:, COL[self.axis]] - self.design(seq, *self.wz, self.tau) @ self.coef
+        return seq.x[:, COL[self.axis]] - self.design(seq, held_inputs(seq, self.axis, self.tau), *self.wz) @ self.coef
 
 
 def turn_terms(seq):

@@ -61,31 +61,32 @@ def calibration_groups(fit, split):
 
 
 def run_fold(job):
-    """Threshold and test scores for one recording under test."""
-    name, split, smooth, test, fit = job
+    """Test scores divided by the fold's own threshold, per smoothing constant."""
+    name, split, smoothings, test, fit = job
     torch.set_num_threads(1)
     make = DETECTORS[name]
-    threshold = -np.inf
+    threshold = np.full(len(smoothings), -np.inf)
     for held in calibration_groups(fit, split):
         model = make().fit([s for s in fit if s.recording not in held])
         for s in fit:
             if s.recording in held:
-                threshold = max(threshold, score(model, s, smooth)[s.t > s.t[0] + WARM].max())
+                live = s.t > s.t[0] + WARM
+                threshold = np.maximum(threshold, [score(model, s, tau)[live].max() for tau in smoothings])
     model = make().fit(fit)
-    return [(s.name, score(model, s, smooth) / threshold) for s in test]
+    return {tau: {s.name: score(model, s, tau) / threshold[k] for s in test} for k, tau in enumerate(smoothings)}
 
 
-def score_all(seqs, name, split, smooth=SMOOTH, pool=None):
-    """Test scores divided by the fold's own threshold, so that 1 is the calibrated threshold."""
-    jobs = [(name, split, smooth, test, fit) for test, fit in folds(seqs, split)]
-    # Folds whose recording has no calibration data share a fitting set in the strict split: fit it once.
-    if split == "strict":
-        merged = {}
-        for job in jobs:
-            merged.setdefault(tuple(s.name for s in job[4]), []).append(job)
-        jobs = [(name, split, smooth, [s for j in group for s in j[3]], group[0][4]) for group in merged.values()]
-    run = pool.map if pool else map
-    return dict(pair for part in run(run_fold, jobs) for pair in part)
+def score_all(seqs, name, split, smoothings=(SMOOTH,), pool=None):
+    """{smoothing: {sequence: scores}}, scaled so that 1 is the calibrated threshold."""
+    # In the strict split, recordings without a no-fault sequence share one fitting set: fit it once.
+    jobs = {}
+    for test, fit in folds(seqs, split):
+        jobs.setdefault(tuple((s.name, len(s.t)) for s in fit), (name, split, smoothings, [], fit))[3].extend(test)
+    out = {tau: {} for tau in smoothings}
+    for part in (pool.map if pool else map)(run_fold, jobs.values()):
+        for tau, by_sequence in part.items():
+            out[tau].update(by_sequence)
+    return out
 
 
 class Outcomes:
@@ -228,14 +229,19 @@ def main():
     seqs = load()
     fault = [s for s in seqs if s.is_fault]
     with ProcessPoolExecutor(args.workers) as pool:
-        scores = {split: {n: score_all(seqs, n, split, pool=pool) for n in DETECTORS} for split in ("strict", "expanded")}
-        print(f"scored in {time.time() - begin:.0f} s", flush=True)
-        results = analyse(fault, scores)
-        smoothing = {}
-        for tau in SMOOTHINGS:
-            again = {n: score_all(seqs, n, "strict", tau, pool) for n in ("physics", *GENERIC)}
-            part = analyse(fault, {"strict": again})["splits"]["strict"]
-            smoothing[str(tau)] = {n: part[n]["matched"][str(PRIMARY)]["delay"] for n in again}
+        scores = {"strict": {}, "expanded": {}}
+        smoothed = {tau: {} for tau in SMOOTHINGS}
+        for name in DETECTORS:
+            for tau, by_sequence in score_all(seqs, name, "strict", SMOOTHINGS, pool).items():
+                smoothed[tau][name] = by_sequence
+            scores["strict"][name] = smoothed[SMOOTH][name]
+            scores["expanded"][name] = score_all(seqs, name, "expanded", pool=pool)[SMOOTH]
+            print(f"{name}: {time.time() - begin:.0f} s", flush=True)
+    results = analyse(fault, scores)
+    smoothing = {}
+    for tau, by_detector in smoothed.items():
+        part = analyse(fault, {"strict": {n: by_detector[n] for n in ("physics", *GENERIC)}})["splits"]["strict"]
+        smoothing[str(tau)] = {n: part[n]["matched"][str(PRIMARY)]["delay"] for n in part}
     results |= {"smoothing": smoothing, "model": identified_model(seqs), "residual_shift": residual_shift(seqs),
                 "counts": {"fault_sequences": len(fault), "fault_recordings": len({s.recording for s in fault}),
                            "prefault_hours": float(sum((nominal_until(s) - s.t[0] - WARM) / 3600 for s in fault)),
